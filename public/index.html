@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>YouTube Analyzer</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container py-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title mb-3">YouTube Analysis</h3>
+        <p class="text-muted">Paste a YouTube URL and press Analyze. The server will take a thumbnail, transcribe audio and return transcript with AI-probabilities.</p>
+        <form id="analyzeForm">
+          <div class="mb-3">
+            <input id="urlInput" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+          </div>
+          <button type="submit" class="btn btn-primary">Analyze</button>
+        </form>
+
+        <div class="mt-4" id="status" style="display:none;">
+          <div class="spinner-border text-primary me-2" role="status"></div>
+          <span id="statusText">Processing...</span>
+        </div>
+
+        <div id="resultBox" class="mt-4"></div>
+      </div>
+    </div>
+
+    <footer class="mt-4 text-muted small">
+      <p>Ensure the server is running (port 8080). This UI calls POST /analyze.</p>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('analyzeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) return alert('Please provide a YouTube URL');
+
+      document.getElementById('status').style.display = 'inline-block';
+      document.getElementById('statusText').innerText = 'Sending request...';
+      document.getElementById('resultBox').innerHTML = '';
+
+      try {
+        const resp = await fetch('/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || JSON.stringify(data));
+        document.getElementById('statusText').innerText = 'Done. Opening result...';
+        const link = document.createElement('a');
+        link.href = data.resultUrl;
+        link.innerText = `View result: ${data.resultUrl}`;
+        link.className = 'd-block mt-2';
+        document.getElementById('resultBox').appendChild(link);
+      } catch (err) {
+        document.getElementById('resultBox').innerHTML = '<div class="alert alert-danger">Error: ' + err.message + '</div>';
+      } finally {
+        document.getElementById('status').style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

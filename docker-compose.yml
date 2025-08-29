@@ -1,0 +1,15 @@
+version: "3.8"
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - HOST=0.0.0.0
+      - STORAGE_ROOT=/app/storage
+      - CHROMIUM_PATH=/usr/bin/chromium
+      - ELEVENLABS_KEY=${ELEVENLABS_KEY}
+      - GPTZERO_KEY=${GPTZERO_KEY}
+    volumes:
+      - ./storage:/app/storage
